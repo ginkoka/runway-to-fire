@@ -1,0 +1,47 @@
+---
+import { urlFor, type Post } from '../lib/sanity';
+import TagPill from './TagPill.astro';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+
+const formattedDate = new Date(post.publishedAt).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<article>
+  <a class="post-card" href={`/posts/${post.slug}`}>
+    {
+      post.mainImage && (
+        <div class="post-card__image">
+          <img
+            src={urlFor(post.mainImage).width(900).height(600).fit('crop').auto('format').url()}
+            alt={post.mainImage.alt || post.title}
+            loading="lazy"
+          />
+        </div>
+      )
+    }
+    <div class="post-card__meta">
+      <time datetime={post.publishedAt}>{formattedDate}</time>
+      {post.review && <span>· {post.review.reviewType} review</span>}
+    </div>
+    <h2 class="post-card__title">{post.title}</h2>
+    <p class="post-card__excerpt">{post.excerpt}</p>
+  </a>
+  {
+    post.tags?.length > 0 && (
+      <div style="margin-top: 0.6rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        {post.tags.map((tag) => (
+          <TagPill tag={tag} />
+        ))}
+      </div>
+    )
+  }
+</article>

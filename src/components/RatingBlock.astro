@@ -1,0 +1,28 @@
+---
+import type { Review } from '../lib/sanity';
+
+interface Props {
+  review: Review;
+}
+
+const { review } = Astro.props;
+---
+
+<div class="review-block">
+  <div class="review-block__header">
+    <span class="review-block__type">{review.reviewType} Review</span>
+    <span class="review-block__overall">{review.overallRating.toFixed(1)} / 5</span>
+  </div>
+  {
+    review.ratingBreakdown && review.ratingBreakdown.length > 0 && (
+      <div class="review-block__lines">
+        {review.ratingBreakdown.map((line) => (
+          <div class="review-block__line">
+            <span>{line.label}</span>
+            <span>{line.score.toFixed(1)} / 5</span>
+          </div>
+        ))}
+      </div>
+    )
+  }
+</div>

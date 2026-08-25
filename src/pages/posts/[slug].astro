@@ -1,0 +1,71 @@
+---
+import { toHTML } from '@portabletext/to-html';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagPill from '../../components/TagPill.astro';
+import RatingBlock from '../../components/RatingBlock.astro';
+import { getAllPosts, getPostBySlug, urlFor } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+
+const formattedDate = new Date(post.publishedAt).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const bodyHtml = toHTML(post.body, {
+  components: {
+    types: {
+      image: ({ value }) =>
+        `<img src="${urlFor(value).width(1200).auto('format').url()}" alt="${value.alt ?? ''}" loading="lazy" />`,
+    },
+  },
+});
+---
+
+<BaseLayout title={`${post.title} — Runway to FIRE`} description={post.excerpt}>
+  <article>
+    <header class="post-header">
+      <div class="post-header__meta">
+        <time datetime={post.publishedAt}>{formattedDate}</time>
+      </div>
+      <h1 class="post-header__title">{post.title}</h1>
+      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.75rem;">
+        {post.tags?.map((tag: string) => <TagPill tag={tag} />)}
+      </div>
+    </header>
+
+    {
+      post.mainImage && (
+        <div class="post-hero">
+          <img
+            src={urlFor(post.mainImage).width(1400).auto('format').url()}
+            alt={post.mainImage.alt || post.title}
+          />
+        </div>
+      )
+    }
+
+    {post.review && <RatingBlock review={post.review} />}
+
+    <div class="post-body" set:html={bodyHtml} />
+
+    {
+      post.gallery && post.gallery.length > 0 && (
+        <div class="gallery">
+          {post.gallery.map((img: any) => (
+            <img src={urlFor(img).width(700).height(525).fit('crop').auto('format').url()} alt={img.alt || ''} loading="lazy" />
+          ))}
+        </div>
+      )
+    }
+  </article>
+</BaseLayout>

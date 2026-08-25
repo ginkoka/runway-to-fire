@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getAllPosts, hasSanityConfig } from '../lib/sanity';
+
+const posts = await getAllPosts();
+---
+
+<BaseLayout title="Runway to FIRE">
+  {
+    !hasSanityConfig ? (
+      <div class="empty-state">
+        <p>
+          Sanity isn't configured yet. Copy <code>.env.example</code> to <code>.env</code> and
+          fill in your project details — see the README.
+        </p>
+      </div>
+    ) : posts.length === 0 ? (
+      <div class="empty-state">
+        <p>No posts published yet. Write your first one in Sanity Studio.</p>
+      </div>
+    ) : (
+      <div class="feed">
+        {posts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    )
+  }
+</BaseLayout>
